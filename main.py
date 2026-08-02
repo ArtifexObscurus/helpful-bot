@@ -1,0 +1,87 @@
+from datetime import datetime
+
+note_list = []
+note_file = "notes.txt"
+
+welcome_banner = """
+╦ ╦┌─┐┬  ┌─┐┬┌┐┌┌─┐  ╔╗ ┌─┐┌┬┐
+╠═╣├┤ │  ├─┘│││││ ┬  ╠╩╗│ │ │ 
+╩ ╩└─┘┴─┘┴  ┴┘└┘└─┘  ╚═╝└─┘ ┴ 
+"""
+
+commands = """
+1) exit - to exit the app
+2) add_note - to add new note
+3) print_note [i] - to print note number i
+4) print_all - to print all notes
+5) help - to print this menu 
+"""
+
+
+def add_new_note(note_text) -> bool:
+    note_creation_date = datetime.today()
+    note_list.append({"text": note_text, "creation_date": note_creation_date})
+    return True
+
+def print_note(index: int):
+    note = note_list[index]
+    formatted_creation_date = note["creation_date"].strftime("%d.%m.%Y %H:%M")   
+    print(f"{note["text"]}- Created on: {formatted_creation_date}")
+
+def print_all_notes():
+    for note_index in range(len(note_list)):
+        print_note(note_index)
+
+def save_notes():
+    with open(note_file, "w", encoding="utf-8") as file:
+        for note in note_list:
+            file.write(f"{note['text']};{note['creation_date']}\n")
+
+def read_notes() -> list[dict]:
+    note_list = []
+    with open(note_file) as file:
+        for line in file:
+            text, date = line.strip().split(";")
+            creation_date = datetime.strptime(date, "%Y-%m-%d %H:%M:%S.%f")
+            note_list.append({"text": text, "creation_date": creation_date})
+    return note_list
+
+def init():
+    global note_list
+    note_list = read_notes()
+    print(welcome_banner)
+    print("Hello and welcome in our app!\n")
+    print(commands)
+
+def main():
+    while True:    
+
+        cmd, *args = input("Please enter a command (type 'exit' when finish): ").strip().split(" ")
+
+        match cmd:
+
+            case "exit":    
+                print("\nGoodbye!\n")
+                save_notes()
+                break
+            case "help":
+                print(commands)
+            case "add_note":
+                text = input("Please enter note text: ")
+                if add_new_note(text):
+                    print("New note successfully added!")
+                else:
+                    print("Oops.. something get wrong. Can't add new note.")
+            case "print_note":
+                index = int(args[0]) - 1
+                if index < 0 or index >= len(note_list):
+                    print("Please enter a valid note number")
+                    continue
+                print_note(index)            
+            case "print_all":
+                print_all_notes()
+            case _:
+                print("Invalid command. Please enter 'help' to see all available commands.")
+
+init()
+main()
