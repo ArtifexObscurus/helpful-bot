@@ -1,7 +1,10 @@
 from datetime import datetime
 
+from id_generator import id_generator
+
 note_list = []
 note_file = "notes.txt"
+note_id_gen = id_generator()
 
 welcome_banner = """
 ╦ ╦┌─┐┬  ┌─┐┬┌┐┌┌─┐  ╔╗ ┌─┐┌┬┐
@@ -20,35 +23,46 @@ commands = """
 
 def add_new_note(note_text) -> bool:
     note_creation_date = datetime.today()
-    note_list.append({"text": note_text, "creation_date": note_creation_date})
+    next_id = note_id_gen()
+    note_list.append({"text": note_text, "creation_date": note_creation_date, "id": next_id})
     return True
 
 def print_note(index: int):
     note = note_list[index]
     formatted_creation_date = note["creation_date"].strftime("%d.%m.%Y %H:%M")   
-    print(f"{note["text"]}- Created on: {formatted_creation_date}")
+    print(f"{note['id']}: {note['text']} - Created on: {formatted_creation_date}")
 
 def print_all_notes():
     for note_index in range(len(note_list)):
         print_note(note_index)
 
+def find_top_nte_id(notes: list[dict]) -> int:
+    return max([note["id"] for note in notes], default=0)
+
 def save_notes():
     with open(note_file, "w", encoding="utf-8") as file:
         for note in note_list:
-            file.write(f"{note['text']};{note['creation_date']}\n")
+            file.write(f"{note['id']};{note['text']};{note['creation_date']}\n")
 
 def read_notes() -> list[dict]:
     note_list = []
     with open(note_file) as file:
         for line in file:
-            text, date = line.strip().split(";")
+            id, text, date = line.strip().split(";")
             creation_date = datetime.strptime(date, "%Y-%m-%d %H:%M:%S.%f")
-            note_list.append({"text": text, "creation_date": creation_date})
+            note_list.append({"text": text, "creation_date": creation_date, "id": int(id)})
     return note_list
 
 def init():
+
     global note_list
     note_list = read_notes()
+
+    max_note_id = find_top_nte_id(note_list)
+
+    global note_id_gen
+    note_id_gen = id_generator(max_note_id)
+    
     print(welcome_banner)
     print("Hello and welcome in our app!\n")
     print(commands)
