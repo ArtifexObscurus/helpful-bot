@@ -1,6 +1,9 @@
 from datetime import datetime
-
+from colorama import init as colorama_init, Fore, Style
 from id_generator import id_generator
+from print_functions import print_error, print_success, input_prompt
+
+colorama_init(autoreset=True)
 
 note_list = []
 note_file = "notes.txt"
@@ -64,38 +67,42 @@ def init():
     note_id_gen = id_generator(max_note_id)
     
     print(welcome_banner)
-    print("Hello and welcome in our app!\n")
+    print(Fore.BLUE + "Hello and welcome in our app!\n" + Style.RESET_ALL)
     print(commands)
 
 def main():
     while True:    
 
-        cmd, *args = input("Please enter a command (type 'exit' when finish): ").strip().split(" ")
+        cmd, *args = input_prompt("Please enter a command (type 'exit' when finish): ").strip().split(" ")
 
         match cmd:
 
             case "exit":    
                 print("\nGoodbye!\n")
+                print(Fore.BLUE + "Saving notes..." + Style.RESET_ALL)
                 save_notes()
                 break
             case "help":
                 print(commands)
             case "add_note":
-                text = input("Please enter note text: ")
+                text = input_prompt("Please enter note text: ")
                 if add_new_note(text):
-                    print("New note successfully added!")
+                    print_success("New note successfully added!")
                 else:
-                    print("Oops.. something get wrong. Can't add new note.")
+                    print_error("Oops.. something get wrong. Can't add new note.")
             case "print_note":
+                if len(args) == 0:
+                    print_error("Please enter a note number" )
+                    continue    
                 index = int(args[0]) - 1
                 if index < 0 or index >= len(note_list):
-                    print("Please enter a valid note number")
+                    print_error("Please enter a valid note number")
                     continue
                 print_note(index)            
             case "print_all":
                 print_all_notes()
             case _:
-                print("Invalid command. Please enter 'help' to see all available commands.")
+                print_error("Invalid command. Please enter 'help' to see all available commands.")
 
 init()
 main()
